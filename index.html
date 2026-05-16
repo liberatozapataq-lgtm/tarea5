@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Diagrama V de Gowin | Evaluación en Línea</title>
+  <meta name="description" content="Panel interactivo futurista - El Papel del Docente en la Evaluación en Línea">
+  
+  <style>
+    /* ========================================
+       VARIABLES GLOBALES - TEMA FUTURISTA
+       ======================================== */
+    :root {
+      /* Colores neón y oscuros */
+      --bg-dark: #050814;
+      --bg-darker: #02040a;
+      --bg-panel: rgba(10, 18, 40, 0.85);
+      --bg-glass: rgba(18, 32, 68, 0.75);
+      --neon-blue: #00f5ff;
+      --neon-cyan: #00e7ff;
+      --neon-violet: #9d50ff;
+      --neon-purple: #b74aff;
+      --text-primary: #ffffff;
+      --text-secondary: #a0c8ff;
+      --text-muted: #6b8cbd;
+      --border-glow: rgba(0, 245, 255, 0.6);
+      --glow-strong: rgba(0, 245, 255, 0.9);
+      --glow-soft: rgba(157, 80, 255, 0.4);
+      
+      /* Efectos */
+      --blur: blur(16px);
+      --blur-strong: blur(24px);
+      --shadow-neon: 0 0 15px var(--border-glow), 0 0 35px var(--glow-soft);
+      --shadow-card: 0 10px 40px rgba(0, 0, 0, 0.6), var(--shadow-neon);
+      --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-fast: all 0.2s ease;
+      
+      /* Tipografía */
+      --font-main: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      --font-title: 'Orbitron', 'Exo 2', var(--font-main);
+      
+      /* Espaciado */
+      --container-padding: clamp(1rem, 3vw, 2.5rem);
+      --section-gap: clamp(2rem, 5vw, 4rem);
+      --card-padding: clamp(1rem, 2.5vw, 1.8rem);
+    }
+
+    /* ========================================
+       RESET Y BASE FUTURISTA
+       ======================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1rem;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Fondo animado con gradiente y partículas */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(ellipse at 20% 30%, rgba(0, 245, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 70%, rgba(157, 80, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(100, 200, 255, 0.05) 0%, transparent 65%);
+      z-index: -3;
+      animation: gradientPulse 25s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gradientPulse {
+      0%, 100% { opacity: 0.9; }
+      33% { opacity: 1; }
+      66% { opacity: 0.85; }
+    }
+
+    /* Canvas para partículas */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Overlay de rejilla tecnológica */
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* ========================================
+       UTILIDADES Y EFECTOS
+       ======================================== */
+    .container {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 var(--container-padding);
+    }
+
+    .glow-border {
+      position: relative;
+      border: 1px solid transparent;
+      background: var(--bg-glass);
+      border-radius: 16px;
+      background-clip: padding-box;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+
+    .glow-border::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-violet), var(--neon-cyan), var(--neon-blue));
+      -webkit-mask: 
+        linear-gradient(#fff 0 0) content-box, 
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: borderGlow 3s linear infinite;
+    }
+
+    @keyframes borderGlow {
+      0% { opacity: 0.7; filter: hue-rotate(0deg); }
+      50% { opacity: 1; filter: hue-rotate(30deg); }
+      100% { opacity: 0.7; filter: hue-rotate(0deg); }
+    }
+
+    .glow-border:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 15px 50px rgba(0, 245, 255, 0.35), 0 0 40px rgba(157, 80, 255, 0.3);
+    }
+
+    .neon-text {
+      color: var(--neon-blue);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.7), 0 0 25px rgba(0, 245, 255, 0.4);
+      font-weight: 700;
+    }
+
+    .pulse {
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 15px var(--border-glow), 0 0 35px var(--glow-soft); }
+      50% { box-shadow: 0 0 25px var(--neon-blue), 0 0 50px var(--neon-violet), 0 0 70px var(--glow-soft); }
+    }
+
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .float-delay {
+      animation: float 6s ease-in-out 1.5s infinite;
+    }
+
+    .float-delay-2 {
+      animation: float 6s ease-in-out 3s infinite;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========================================
+       HEADER / BARRA SUPERIOR
+       ======================================== */
+    header {
+      padding: 1.5rem 0;
+      position: relative;
+      z-index: 50;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+      background: linear-gradient(to bottom, rgba(5, 8, 20, 0.95), transparent);
+      backdrop-filter: var(--blur);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .logo-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-violet));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--bg-dark);
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-icon::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: rotate(45deg);
+      animation: shine 3s infinite;
+    }
+
+    @keyframes shine {
+      0% { transform: rotate(45deg) translateX(-100%); }
+      100% { transform: rotate(45deg) translateX(100%); }
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-title {
+      font-family: var(--font-title);
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .main-title {
+      text-align: center;
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .title-h1 {
+      font-family: var(--font-title);
+      font-size: clamp(2rem, 4.5vw, 3.8rem);
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, var(--neon-blue), var(--white), var(--neon-violet));
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleFlow 10s ease infinite;
+      text-shadow: 0 0 20px rgba(0, 245, 255, 0.4);
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    @keyframes titleFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .title-h2 {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text-secondary);
+      font-weight: 400;
+      max-width: 700px;
+      margin: 0 auto;
+      opacity: 0.95;
+    }
+
+    .info-box {
+      background: var(--bg-panel);
+      border: 1px solid rgba(0, 245, 255, 0.3);
+      border-radius: 16px;
+      padding: 1.2rem 1.8rem;
+      min-width: 280px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
+      backdrop-filter: var(--blur);
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.95rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .info-value {
+      color: var(--neon-cyan);
+      font-weight: 600;
+      text-align: right;
+      max-width: 180px;
+      word-wrap: break-word;
+    }
+
+    /* ========================================
+       LAYOUT PRINCIPAL - PANELS PENSAR/HACER
+       ======================================== */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: var(--section-gap);
+      padding: var(--section-gap) 0;
+      position: relative;
+    }
+
+    /* Panel izquierdo - PENSAR */
+    .panel-think {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .panel-header {
+      text-align: center;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .panel-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+      border-radius: 2px;
+    }
+
+    .panel-title {
+      font-family: var(--font-title);
+      font-size: 1.8rem;
+      color: var(--neon-blue);
+      text-shadow: 0 0 15px rgba(0, 245, 255, 0.6);
+      letter-spacing: 1px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .panel-title::after {
+      content: '✦';
+      position: absolute;
+      right: -25px;
+      top: -8px;
+      color: var(--neon-violet);
+      animation: sparkle 2s infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.3); }
+    }
+
+    .think-card {
+      padding: var(--card-padding);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      color: var(--neon-cyan);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 600;
+    }
+
+    .card-title::before {
+      content: '▹';
+      color: var(--neon-blue);
+      font-size: 1.3rem;
+    }
+
+    .card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .card-list li {
+      padding-left: 1.4rem;
+      position: relative;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      transition: var(--transition-fast);
+    }
+
+    .card-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--neon-blue);
+      font-weight: bold;
+      font-size: 1.4rem;
+      top: -3px;
+    }
+
+    .card-list li:hover {
+      color: var(--neon-cyan);
+      transform: translateX(3px);
+    }
+
+    /* Panel central - V DE GOWIN */
+    .panel-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 2rem 1rem;
+    }
+
+    /* V luminosa animada */
+    .gowin-v {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      height: 320px;
+      margin: 1.5rem 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .v-shape {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .v-line {
+      position: absolute;
+      width: 8px;
+      height: 85%;
+      background: linear-gradient(to bottom, var(--neon-blue), var(--neon-violet));
+      border-radius: 4px;
+      box-shadow: 0 0 15px var(--border-glow), 0 0 35px var(--glow-soft);
+      transform-origin: bottom center;
+      animation: vPulse 3s ease-in-out infinite;
+    }
+
+    .v-line.left {
+      left: 25%;
+      transform: rotate(-32deg);
+      animation-delay: 0s;
+    }
+
+    .v-line.right {
+      right: 25%;
+      transform: rotate(32deg);
+      animation-delay: 0.5s;
+    }
+
+    @keyframes vPulse {
+      0%, 100% { 
+        box-shadow: 0 0 15px var(--border-glow), 0 0 35px var(--glow-soft);
+        opacity: 0.95;
+      }
+      50% { 
+        box-shadow: 0 0 25px var(--neon-blue), 0 0 50px var(--neon-violet), 0 0 70px var(--glow-soft);
+        opacity: 1;
+      }
+    }
+
+    /* Partículas flotando en la V */
+    .v-particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .v-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--neon-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--neon-cyan);
+      animation: particleFloat 8s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes particleFloat {
+      0% {
+        transform: translateY(100%) scale(0.3);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-20px) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* Pregunta central */
+    .central-question {
+      background: var(--bg-glass);
+      border: 2px solid var(--neon-blue);
+      border-radius: 20px;
+      padding: 1.8rem 2.2rem;
+      text-align: center;
+      max-width: 480px;
+      margin: 1.5rem 0;
+      position: relative;
+      box-shadow: var(--shadow-card);
+      z-index: 10;
+      backdrop-filter: var(--blur);
+    }
+
+    .central-question::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 22px;
+      padding: 2px;
+      background: linear-gradient(45deg, var(--neon-blue), var(--neon-violet), var(--neon-cyan));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: borderGlow 4s linear infinite;
+    }
+
+    .question-text {
+      font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Círculo holográfico inferior */
+    .holo-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid var(--neon-blue);
+      position: relative;
+      margin: 2rem 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(0, 245, 255, 0.6);
+      animation: holoRotate 15s linear infinite;
+    }
+
+    @keyframes holoRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .holo-circle::before {
+      content: '';
+      position: absolute;
+      width: 90%;
+      height: 90%;
+      border-radius: 50%;
+      border: 2px dashed var(--neon-violet);
+      animation: holoRotate 20s linear infinite reverse;
+    }
+
+    .holo-circle::after {
+      content: '✦';
+      font-size: 2.5rem;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 15px var(--neon-cyan);
+      animation: pulse 2s infinite;
+    }
+
+    .tech-icons {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .tech-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: var(--neon-blue);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .tech-icon:hover {
+      transform: translateY(-5px) scale(1.1);
+      box-shadow: 0 8px 25px rgba(0, 245, 255, 0.4);
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    /* Panel derecho - HACER */
+    .panel-do {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .do-card {
+      padding: var(--card-padding);
+    }
+
+    /* ========================================
+       SECCIÓN INFERIOR - 4 PANELES
+       ======================================== */
+    .bottom-section {
+      padding: var(--section-gap) 0;
+      border-top: 1px solid rgba(0, 245, 255, 0.2);
+      margin-top: 2rem;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .bottom-card {
+      padding: var(--card-padding);
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+    }
+
+    .bottom-title {
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      color: var(--neon-cyan);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bottom-title::before {
+      content: '◈';
+      color: var(--neon-blue);
+      font-size: 1.3rem;
+    }
+
+    .bottom-content {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .bottom-content ul {
+      padding-left: 1.5rem;
+      margin: 0.8rem 0;
+    }
+
+    .bottom-content li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* ========================================
+       FOOTER / CRÉDITOS
+       ======================================== */
+    footer {
+      padding: 2.5rem 0 3rem;
+      text-align: center;
+      border-top: 1px solid rgba(0, 245, 255, 0.2);
+      margin-top: 2rem;
+      position: relative;
+      background: linear-gradient(to top, rgba(2, 4, 10, 0.95), transparent);
+    }
+
+    .footer-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .author-signature {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.2rem;
+      color: var(--neon-blue);
+      margin: 1rem 0;
+      text-shadow: 0 0 15px rgba(0, 245, 255, 0.6);
+      letter-spacing: 1px;
+    }
+
+    .credit-text {
+      font-size: 1.1rem;
+      margin: 1.2rem 0;
+      color: var(--text-secondary);
+    }
+
+    .credit-text strong {
+      color: var(--neon-cyan);
+      font-weight: 600;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(157, 80, 255, 0.15);
+      border: 1px solid var(--neon-violet);
+      padding: 0.7rem 1.8rem;
+      border-radius: 50px;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      box-shadow: 0 0 15px rgba(157, 80, 255, 0.3);
+      animation: pulse 3s infinite;
+    }
+
+    .footer-note {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 1.5rem;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       SCROLL PROGRESS & UTILS
+       ======================================== */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-violet));
+      z-index: 1000;
+      box-shadow: 0 0 10px var(--neon-blue);
+      transition: width 0.1s ease;
+    }
+
+    .mouse-glow {
+      position: fixed;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 245, 255, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 999;
+      transition: opacity 0.3s ease, transform 0.1s ease;
+      mix-blend-mode: screen;
+      opacity: 0;
+    }
+
+    .mouse-glow.active {
+      opacity: 1;
+    }
+
+    /* ========================================
+       RESPONSIVE DESIGN
+       ======================================== */
+    @media (max-width: 1100px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      
+      .panel-think, .panel-do {
+        max-width: 700px;
+        margin: 0 auto;
+      }
+      
+      .panel-center {
+        order: -1;
+        padding: 1rem 0;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .info-box {
+        width: 100%;
+        max-width: 400px;
+      }
+      
+      .info-row {
+        justify-content: center;
+        gap: 1rem;
+      }
+      
+      .info-value {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 600px) {
+      :root {
+        --container-padding: 1.2rem;
+        --section-gap: 2rem;
+        --card-padding: 1.3rem;
+      }
+      
+      .title-h1 {
+        font-size: 2.3rem;
+        letter-spacing: -0.5px;
+      }
+      
+      .title-h2 {
+        font-size: 1.2rem;
+      }
+      
+      .central-question {
+        padding: 1.4rem 1.6rem;
+        margin: 1rem 0;
+      }
+      
+      .question-text {
+        font-size: 1.15rem;
+      }
+      
+      .gowin-v {
+        height: 260px;
+        max-width: 380px;
+      }
+      
+      .holo-circle {
+        width: 90px;
+        height: 90px;
+      }
+      
+      .tech-icons {
+        gap: 0.8rem;
+      }
+      
+      .tech-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+      
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================
+       ACCESSIBILITY & PREFERENCES
+       ======================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      
+      .mouse-glow {
+        display: none;
+      }
+    }
+
+    /* Focus states */
+    a:focus, button:focus, [tabindex]:focus {
+      outline: 2px solid var(--neon-blue);
+      outline-offset: 3px;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--neon-blue);
+      color: var(--bg-dark);
+      padding: 0.6rem 1.5rem;
+      border-radius: 0 0 10px 0;
+      z-index: 1001;
+      font-weight: 600;
+      transition: top 0.3s ease;
+    }
+    
+    .skip-link:focus {
+      top: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip to content for accessibility -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+  
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+  
+  <!-- Mouse Glow Effect -->
+  <div class="mouse-glow" id="mouse-glow"></div>
+  
+  <!-- Particles Canvas -->
+  <canvas id="particles-canvas"></canvas>
+  
+  <!-- Grid Overlay -->
+  <div class="grid-overlay"></div>
+
+  <!-- HEADER / BARRA SUPERIOR -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <!-- Logo institucional -->
+        <div class="logo-brand">
+          <div class="logo-icon">UTO</div>
+          <div class="logo-text">
+            <div class="logo-title">UNIVERSIDAD TECNOLÓGICA OTEIMA</div>
+            <div class="logo-subtitle">Innovación Educativa Digital</div>
+          </div>
+        </div>
+        
+        <!-- Títulos principales -->
+        <div class="main-title">
+          <h1 class="title-h1">DIAGRAMA V DE GOWIN</h1>
+          <h2 class="title-h2">EL PAPEL DEL DOCENTE EN LA EVALUACIÓN EN LÍNEA</h2>
+        </div>
+        
+        <!-- Caja informativa -->
+        <div class="info-box glow-border">
+          <div class="info-row">
+            <span class="info-label">Universidad:</span>
+            <span class="info-value">Tecnológica Oteima</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Docente:</span>
+            <span class="info-value">Mgtr. Berta de San Martín</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Curso:</span>
+            <span class="info-value">Evaluación en Línea</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Fecha:</span>
+            <span class="info-value">26 de mayo de 2025</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main id="main-content">
+    <div class="container">
+      <div class="main-layout">
+        
+        <!-- PANEL IZQUIERDO: PENSAR -->
+        <section class="panel-think">
+          <div class="panel-header">
+            <h2 class="panel-title">PENSAR</h2>
+          </div>
+          
+          <!-- Tarjeta 1: ¿Cómo aprendí el tema? -->
+          <div class="glow-border think-card fade-in">
+            <h3 class="card-title">¿Cómo aprendí el tema?</h3>
+            <ul class="card-list">
+              <li>Investigación académica en fuentes especializadas</li>
+              <li>Exploración de plataformas digitales educativas</li>
+              <li>Lectura crítica de literatura pedagógica actualizada</li>
+              <li>Reflexión personal sobre experiencias docentes</li>
+              <li>Observación educativa en entornos virtuales</li>
+            </ul>
+          </div>
+          
+          <!-- Tarjeta 2: ¿Qué áreas explican el tema? -->
+          <div class="glow-border think-card fade-in">
+            <h3 class="card-title">¿Qué áreas explican el tema?</h3>
+            <ul class="card-list">
+              <li><strong>Pedagogía:</strong> Fundamentos del proceso enseñanza-aprendizaje</li>
+              <li><strong>Tecnología educativa:</strong> Herramientas digitales para evaluar</li>
+              <li><strong>Comunicación educativa:</strong> Interacción efectiva en entornos virtuales</li>
+              <li><strong>Psicología del aprendizaje:</strong> Procesos cognitivos en línea</li>
+            </ul>
+          </div>
+          
+          <!-- Tarjeta 3: Vocabulario de conceptos clave -->
+          <div class="glow-border think-card fade-in">
+            <h3 class="card-title">Vocabulario de conceptos clave</h3>
+            <ul class="card-list">
+              <li>Evaluación • Retroalimentación • Moodle</li>
+              <li>Google Classroom • Aprendizaje Virtual</li>
+              <li>Rúbrica • Competencias • Plataforma Educativa</li>
+              <li>Autoevaluación • Evaluación Formativa</li>
+            </ul>
+          </div>
+        </section>
+        
+        <!-- PANEL CENTRAL: V DE GOWIN -->
+        <section class="panel-center">
+          <!-- V luminosa animada -->
+          <div class="gowin-v">
+            <div class="v-shape">
+              <div class="v-line left"></div>
+              <div class="v-line right"></div>
+            </div>
+            <!-- Partículas flotantes en la V -->
+            <div class="v-particles" id="v-particles"></div>
+          </div>
+          
+          <!-- Pregunta central destacada -->
+          <div class="central-question pulse">
+            <p class="question-text">
+              ¿Cuál es el papel del docente en la evaluación en línea para lograr aprendizajes significativos y de calidad en entornos virtuales?
+            </p>
+          </div>
+          
+          <!-- Círculo holográfico -->
+          <div class="holo-circle float"></div>
+          
+          <!-- Iconos tecnológicos flotantes -->
+          <div class="tech-icons">
+            <div class="tech-icon float" title="Moodle">🎓</div>
+            <div class="tech-icon float-delay" title="Google Classroom">📚</div>
+            <div class="tech-icon float-delay-2" title="Videoconferencia">💻</div>
+            <div class="tech-icon float" title="Rúbricas digitales">✅</div>
+            <div class="tech-icon float-delay" title="Analytics">📊</div>
+          </div>
+        </section>
+        
+        <!-- PANEL DERECHO: HACER -->
+        <section class="panel-do">
+          <div class="panel-header">
+            <h2 class="panel-title">HACER</h2>
+          </div>
+          
+          <!-- Tarjeta 1: ¿Para qué sirve lo aprendido? -->
+          <div class="glow-border do-card fade-in">
+            <h3 class="card-title">¿Para qué sirve lo aprendido?</h3>
+            <ul class="card-list">
+              <li>Mejorar estrategias de evaluación en entornos virtuales</li>
+              <li>Motivar y comprometer a los estudiantes en línea</li>
+              <li>Garantizar aprendizajes significativos y de calidad</li>
+              <li>Innovar en prácticas educativas con tecnología</li>
+            </ul>
+          </div>
+          
+          <!-- Tarjeta 2: ¿Qué aprendí? -->
+          <div class="glow-border do-card fade-in">
+            <h3 class="card-title">¿Qué aprendí?</h3>
+            <ul class="card-list">
+              <li>El docente es mediador fundamental del aprendizaje virtual</li>
+              <li>La evaluación debe ser continua, formativa y auténtica</li>
+              <li>Las herramientas digitales enriquecen el proceso evaluativo</li>
+            </ul>
+          </div>
+          
+          <!-- Tarjeta 3: ¿Cómo organizo mis ideas? -->
+          <div class="glow-border do-card fade-in">
+            <h3 class="card-title">¿Cómo organizo mis ideas?</h3>
+            <ul class="card-list">
+              <li>Mapas conceptuales digitales interactivos</li>
+              <li>Esquemas visuales con herramientas colaborativas</li>
+              <li>Tablas comparativas de estrategias evaluativas</li>
+              <li>Organizadores gráficos en plataformas LMS</li>
+            </ul>
+          </div>
+          
+          <!-- Tarjeta 4: ¿Qué necesito para resolver el tema? -->
+          <div class="glow-border do-card fade-in">
+            <h3 class="card-title">¿Qué necesito para resolver el tema?</h3>
+            <ul class="card-list">
+              <li>Plataformas virtuales estables y accesibles</li>
+              <li>Herramientas digitales adecuadas al contexto</li>
+              <li>Conectividad de calidad para todos los actores</li>
+              <li>Ética educativa y protección de datos estudiantiles</li>
+            </ul>
+          </div>
+        </section>
+        
+      </div>
+    </div>
+    
+    <!-- SECCIÓN INFERIOR: 4 PANELES -->
+    <section class="bottom-section">
+      <div class="container">
+        <div class="bottom-grid">
+          
+          <!-- Panel 1: GLOSARIO -->
+          <div class="glow-border bottom-card fade-in">
+            <h3 class="bottom-title">GLOSARIO</h3>
+            <div class="bottom-content">
+              <p><strong>Evaluación:</strong> Proceso sistemático de valoración del aprendizaje.</p>
+              <p><strong>Retroalimentación:</strong> Información oportuna para mejorar el desempeño.</p>
+              <p><strong>Rúbrica:</strong> Instrumento con criterios y niveles de desempeño definidos.</p>
+              <p><strong>Aprendizaje Virtual:</strong> Construcción de conocimientos mediada por tecnología.</p>
+            </div>
+          </div>
+          
+          <!-- Panel 2: RESUMEN EJECUTIVO -->
+          <div class="glow-border bottom-card fade-in">
+            <h3 class="bottom-title">RESUMEN EJECUTIVO</h3>
+            <div class="bottom-content">
+              <p>El docente en evaluación en línea trasciende su rol tradicional para convertirse en diseñador de experiencias, facilitador cognitivo y mentor digital. La integración estratégica de herramientas como Moodle y Classroom permite evaluaciones formativas con mayor precisión. Sin embargo, la tecnología por sí sola no garantiza calidad: es la intencionalidad pedagógica, la empatía digital y el acompañamiento constante los factores que determinan el éxito del proceso evaluativo.</p>
+            </div>
+          </div>
+          
+          <!-- Panel 3: IDEAS CLAVE -->
+          <div class="glow-border bottom-card fade-in">
+            <h3 class="bottom-title">IDEAS CLAVE</h3>
+            <div class="bottom-content">
+              <ul>
+                <li>✓ Evaluación como proceso continuo, no solo final</li>
+                <li>✓ Retroalimentación oportuna y multimodal</li>
+                <li>✓ Ética y privacidad en entornos digitales</li>
+                <li>✓ Diseño universal para el aprendizaje inclusivo</li>
+                <li>✓ Formación docente en competencias digitales pedagógicas</li>
+              </ul>
+            </div>
+          </div>
+          
+          <!-- Panel 4: OBSERVACIONES -->
+          <div class="glow-border bottom-card fade-in">
+            <h3 class="bottom-title">OBSERVACIONES</h3>
+            <div class="bottom-content">
+              <p>• La evaluación en línea requiere rediseñar instrumentos tradicionales</p>
+              <p>• La brecha digital puede afectar la equidad evaluativa</p>
+              <p>• La autoevaluación y coevaluación potencian la autonomía estudiantil</p>
+              <p>• Los analytics educativos permiten intervenciones pedagógicas oportunas</p>
+              <p>• La formación docente continua es esencial para la innovación evaluativa</p>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER / CRÉDITOS -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="author-signature">Liberato Zapata Quintero</div>
+        
+        <p class="credit-text">
+          Tarea elaborada por:<br>
+          <strong>Prof. Liberato Zapata Quintero</strong>
+        </p>
+        
+        <div class="ai-badge">
+          <span>✨</span> Basado o usando la inteligencia artificial Chat.Qwen.ai
+        </div>
+        
+        <p class="footer-note">
+          Proyecto académico interactivo • Universidad Tecnológica Oteima • 2025<br>
+          Diseño futurista con fines educativos • Tecnología al servicio del aprendizaje
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT INTERACTIVO -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ========================================
+      // SCROLL PROGRESS BAR
+      // ========================================
+      const scrollProgress = document.getElementById('scroll-progress');
+      
+      window.addEventListener('scroll', () => {
+        const scrollTop = document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (scrollTop / scrollHeight) * 100;
+        scrollProgress.style.width = `${Math.min(scrolled, 100)}%`;
+      });
+      
+      // ========================================
+      // MOUSE GLOW EFFECT
+      // ========================================
+      const mouseGlow = document.getElementById('mouse-glow');
+      
+      document.addEventListener('mousemove', (e) => {
+        mouseGlow.style.left = `${e.clientX}px`;
+        mouseGlow.style.top = `${e.clientY}px`;
+        mouseGlow.classList.add('active');
+      });
+      
+      document.addEventListener('mouseleave', () => {
+        mouseGlow.classList.remove('active');
+      });
+      
+      // Hide glow on touch devices
+      if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        mouseGlow.style.display = 'none';
+      }
+      
+      // ========================================
+      // PARTICLES CANVAS SYSTEM
+      // ========================================
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      
+      // Resize canvas to full window
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      
+      // Particle class
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2.5 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4;
+          this.color = Math.random() > 0.5 ? '#00f5ff' : '#9d50ff';
+          this.opacity = Math.random() * 0.6 + 0.2;
+          this.life = Math.random() * 100 + 50;
+        }
+        
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          this.life--;
+          
+          // Bounce off edges
+          if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+          
+          // Reset if dead
+          if (this.life <= 0) this.reset();
+        }
+        
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `${this.color}${Math.floor(this.opacity * 255).toString(16).padStart(2, '0')}`;
+          ctx.fill();
+        }
+      }
+      
+      // Create particles
+      const particles = [];
+      const particleCount = Math.min(60, Math.floor(window.innerWidth / 20));
+      
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+      
+      // Animation loop
+      function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw connections between nearby particles
+        ctx.strokeStyle = 'rgba(0, 245, 255, 0.08)';
+        ctx.lineWidth = 0.5;
+        
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < 120) {
+              ctx.globalAlpha = (120 - distance) / 120 * 0.3;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+        
+        ctx.globalAlpha = 1;
+        
+        // Update and draw particles
+        particles.forEach(particle => {
+          particle.update();
+          particle.draw();
+        });
+        
+        requestAnimationFrame(animateParticles);
+      }
+      
+      animateParticles();
+      
+      // ========================================
+      // V PARTICLES (Floating in the V shape)
+      // ========================================
+      const vParticlesContainer = document.getElementById('v-particles');
+      
+      function createVParticle() {
+        const particle = document.createElement('div');
+        particle.className = 'v-particle';
+        
+        // Random position along the V arms
+        const side = Math.random() > 0.5 ? 'left' : 'right';
+        const progress = Math.random();
+        
+        if (side === 'left') {
+          particle.style.left = `${25 + progress * 35}%`;
+          particle.style.bottom = `${progress * 80}%`;
+        } else {
+          particle.style.right = `${25 + progress * 35}%`;
+          particle.style.bottom = `${progress * 80}%`;
+        }
+        
+        // Random animation duration and delay
+        const duration = 6 + Math.random() * 6;
+        const delay = Math.random() * 4;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        vParticlesContainer.appendChild(particle);
+        
+        // Remove particle after animation
+        setTimeout(() => {
+          particle.remove();
+        }, (duration + delay) * 1000);
+      }
+      
+      // Create V particles periodically
+      setInterval(createVParticle, 400);
+      
+      // Create initial batch
+      for (let i = 0; i < 12; i++) {
+        setTimeout(createVParticle, i * 200);
+      }
+      
+      // ========================================
+      // SCROLL REVEAL ANIMATIONS
+      // ========================================
+      const fadeElements = document.querySelectorAll('.fade-in');
+      
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -30px 0px'
+      };
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            // Optional: unobserve after visible for performance
+            // observer.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+      
+      fadeElements.forEach(el => {
+        observer.observe(el);
+        // Trigger immediately if already in view
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.9) {
+          el.classList.add('visible');
+        }
+      });
+      
+      // ========================================
+      // SMOOTH SCROLL FOR ANCHOR LINKS
+      // ========================================
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      });
+      
+      // ========================================
+      // HOVER EFFECTS ENHANCEMENT FOR CARDS
+      // ========================================
+      document.querySelectorAll('.glow-border').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.zIndex = '20';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.style.zIndex = '';
+        });
+      });
+      
+      // ========================================
+      // PERFORMANCE OPTIMIZATION
+      // ========================================
+      // Reduce particles on low-end devices
+      if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) {
+        // Already handled by particleCount calculation
+      }
+      
+      // Disable complex animations on low-power mode
+      if (navigator.getBattery) {
+        navigator.getBattery().then(battery => {
+          if (battery.charging === false && battery.level < 0.2) {
+            document.documentElement.style.setProperty('--transition', 'all 0.2s ease');
+            // Could disable particles here if needed
+          }
+        });
+      }
+      
+      // ========================================
+      // ACCESSIBILITY ENHANCEMENTS
+      // ========================================
+      // Add keyboard support for interactive elements
+      document.querySelectorAll('.tech-icon, .glow-border').forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            // Add interaction feedback
+            el.style.transform = 'scale(0.98)';
+            setTimeout(() => {
+              el.style.transform = '';
+            }, 150);
+          }
+        });
+      });
+      
+      // ========================================
+      // CONSOLE MESSAGE FOR ACADEMIC INTEGRITY
+      // ========================================
+      console.log(`
+╔════════════════════════════════════════════════════════╗
+║  DIAGRAMA V DE GOWIN — PANEL FUTURISTA INTERACTIVO    ║
+║  EL PAPEL DEL DOCENTE EN LA EVALUACIÓN EN LÍNEA        ║
+║                                                        ║
+║  Universidad: Tecnológica Oteima                       ║
+║  Docente: Mgtr. Berta de San Martín                    ║
+║  Curso: Evaluación en Línea                            ║
+║  Autor: Prof. Liberato Zapata Quintero                 ║
+║  Fecha: 26 de mayo de 2025                             ║
+║                                                        ║
+║  ✨ Diseñado con HTML5, CSS3, JavaScript puro          ║
+║  ✨ Sin frameworks externos                            ║
+║  ✨ Optimizado para rendimiento educativo              ║
+║  ✨ Accesibilidad WCAG 2.1 integrada                   ║
+╚════════════════════════════════════════════════════════╝
+      `);
+    });
+    
+    // ========================================
+    // GLOBAL ERROR HANDLING
+    // ========================================
+    window.addEventListener('error', (e) => {
+      console.warn('Educational Panel Warning:', e.message);
+      // In production, you might log to a monitoring service
+    });
+    
+    // Prevent context menu on interactive elements for presentation mode
+    document.querySelectorAll('.tech-icon, .central-question, .holo-circle').forEach(el => {
+      el.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+    });
+  </script>
+</body>
+</html>
